@@ -222,6 +222,7 @@ export default function App() {
 
   const showToast = useCallback((message: string) => {
     setToast(message);
+    new Audio('/fieldmate-notification.wav').play().catch(() => {});
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
