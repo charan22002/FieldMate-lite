@@ -1,0 +1,433 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account root document storing display name, email, and theme preference.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in greeting.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email.",
+          "maxLength": 200
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Optional monster character profile avatar ID selected by the user.",
+          "enum": [
+            "",
+            "monster_1",
+            "monster_2",
+            "monster_3",
+            "monster_4",
+            "monster_5",
+            "monster_6",
+            "monster_7",
+            "monster_8",
+            "monster_9"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "theme", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Field sales loan lead / customer record belonging strictly to one authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerType": {
+          "type": "string",
+          "enum": ["Business Owner", "Self-employed", "Salaried", "Other"]
+        },
+        "propertyType": {
+          "type": "string",
+          "enum": ["Residential", "Commercial"]
+        },
+        "requiredLoanAmount": {
+          "type": "number"
+        },
+        "leadSource": {
+          "type": "string",
+          "enum": ["Direct Visit", "Referral", "Other"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Interested",
+            "Follow-up",
+            "Application",
+            "Pending",
+            "Sanctioned",
+            "Top-up",
+            "Disbursed",
+            "Closed"
+          ]
+        },
+        "nextFollowUpDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "mobile",
+        "village",
+        "customerType",
+        "propertyType",
+        "requiredLoanAmount",
+        "leadSource",
+        "status",
+        "nextFollowUpDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecoveryCustomer": {
+      "title": "RecoveryCustomer",
+      "description": "Independent EMI recovery customer account belonging strictly to one authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "monthlyEmi": {
+          "type": "number"
+        },
+        "totalEmis": {
+          "type": "number"
+        },
+        "expectedAmount": {
+          "type": "number"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "lastModifiedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastModifiedSummary": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "mobile",
+        "village",
+        "monthlyEmi",
+        "totalEmis",
+        "expectedAmount",
+        "dueDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecoveryHistoryItem": {
+      "title": "RecoveryHistoryItem",
+      "description": "Immutable audit log entry tracking status changes, payment recordings, edits, and reversals on a recovery customer.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recoveryCustomerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "Status Changed",
+            "Payment Recorded",
+            "Payment Reversed",
+            "Payment Edited",
+            "Account Edited"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "fromStatus": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "toStatus": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "amount": {
+          "type": "number"
+        },
+        "originalCollectionDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "recoveryCustomerId",
+        "timestamp",
+        "action",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "RecoveryEntry": {
+      "title": "RecoveryEntry",
+      "description": "EMI payment collection entry (with soft reversal preserving original collection date) belonging strictly to one authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerNameSnapshot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "mobileSnapshot": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "villageSnapshot": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "amount": {
+          "type": "number"
+        },
+        "collectionDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "originalCollectionDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["Cash", "UPI", "Bank Transfer", "Other"]
+        },
+        "receiptRef": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reversed": {
+          "type": "boolean"
+        },
+        "reversedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "customerId",
+        "customerNameSnapshot",
+        "mobileSnapshot",
+        "villageSnapshot",
+        "amount",
+        "collectionDate",
+        "paymentMode",
+        "receiptRef",
+        "notes",
+        "reversed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account root document storing display name, verified email, and theme preference."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Private field-sales loan customer records owned by userId."
+    },
+    "/users/{userId}/recoveryCustomers/{recoveryCustomerId}": {
+      "schema": { "$ref": "#/entities/RecoveryCustomer" },
+      "description": "Private independent EMI recovery customer accounts owned by userId."
+    },
+    "/users/{userId}/recoveryCustomers/{recoveryCustomerId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/RecoveryHistoryItem" },
+      "description": "Append-only modification and correction audit history for a recovery customer."
+    },
+    "/users/{userId}/recoveries/{recoveryId}": {
+      "schema": { "$ref": "#/entities/RecoveryEntry" },
+      "description": "Private EMI payment entries (including reversed entries with original dates preserved) owned by userId."
+    }
+  }
+}

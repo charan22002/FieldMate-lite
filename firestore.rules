@@ -1,0 +1,372 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Global Hardened Helpers
+    // ------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function parentRecoveryCustomerExists(userId, recoveryCustomerId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/recoveryCustomers/$(recoveryCustomerId));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number && data[field] >= 0);
+    }
+
+    function isValidAvatar(data) {
+      return !('avatar' in data) || (
+        data.avatar is string
+        && data.avatar in [
+          '',
+          'monster_1', 'monster_2', 'monster_3',
+          'monster_4', 'monster_5', 'monster_6',
+          'monster_7', 'monster_8', 'monster_9'
+        ]
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints (mirroring firebase-blueprint.json verbatim)
+    // ------------------------------------------------------------------------
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'theme', 'avatar', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isOptionalString(data, 'email', 200)
+        && data.theme in ['dark', 'light']
+        && isValidAvatar(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, userId, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'mobile', 'village',
+          'customerType', 'propertyType', 'requiredLoanAmount',
+          'leadSource', 'status', 'nextFollowUpDate', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'customerCode', 'name', 'mobile', 'address', 'village',
+          'customerType', 'propertyType', 'requiredLoanAmount',
+          'leadSource', 'status', 'nextFollowUpDate', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == docId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isOptionalString(data, 'customerCode', 40)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.mobile is string && data.mobile.size() <= 20
+        && isOptionalString(data, 'address', 240)
+        && data.village is string && data.village.size() <= 120
+        && data.customerType in ['Business Owner', 'Self-employed', 'Salaried', 'Other']
+        && data.propertyType in ['Residential', 'Commercial']
+        && data.requiredLoanAmount is number && data.requiredLoanAmount >= 0
+        && data.leadSource in ['Direct Visit', 'Referral', 'Other']
+        && data.status in [
+          'New', 'Interested', 'Follow-up', 'Application',
+          'Pending', 'Sanctioned', 'Top-up', 'Disbursed', 'Closed'
+        ]
+        && data.nextFollowUpDate is string && data.nextFollowUpDate.size() <= 10
+        && data.notes is string && data.notes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecoveryCustomer(data, userId, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'mobile', 'village',
+          'monthlyEmi', 'totalEmis', 'expectedAmount',
+          'dueDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'customerCode', 'name', 'mobile', 'village', 'address',
+          'monthlyEmi', 'totalEmis', 'expectedAmount', 'dueDate', 'notes',
+          'lastModifiedAt', 'lastModifiedSummary', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == docId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isOptionalString(data, 'customerCode', 40)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.mobile is string && data.mobile.size() <= 20
+        && data.village is string && data.village.size() <= 120
+        && isOptionalString(data, 'address', 240)
+        && data.monthlyEmi is number && data.monthlyEmi >= 0
+        && data.totalEmis is number && data.totalEmis >= 1 && data.totalEmis <= 600
+        && data.expectedAmount is number && data.expectedAmount >= 0
+        && data.dueDate is string && data.dueDate.size() <= 10
+        && data.notes is string && data.notes.size() <= 1000
+        && isOptionalString(data, 'lastModifiedAt', 40)
+        && isOptionalString(data, 'lastModifiedSummary', 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecoveryHistoryItem(data, userId, rcId, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'recoveryCustomerId', 'timestamp', 'action', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'recoveryCustomerId', 'timestamp', 'action', 'summary',
+          'fromStatus', 'toStatus', 'amount', 'originalCollectionDate', 'createdAt'
+        ])
+        && data.id is string && data.id == docId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.recoveryCustomerId is string && data.recoveryCustomerId == rcId && isValidId(data.recoveryCustomerId)
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && data.action in [
+          'Status Changed', 'Payment Recorded', 'Payment Reversed',
+          'Payment Edited', 'Account Edited'
+        ]
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300
+        && isOptionalString(data, 'fromStatus', 30)
+        && isOptionalString(data, 'toStatus', 30)
+        && isOptionalNumber(data, 'amount')
+        && isOptionalString(data, 'originalCollectionDate', 10)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRecoveryEntry(data, userId, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'customerId', 'customerNameSnapshot', 'mobileSnapshot',
+          'villageSnapshot', 'amount', 'collectionDate', 'paymentMode',
+          'receiptRef', 'notes', 'reversed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'customerId', 'customerNameSnapshot', 'mobileSnapshot',
+          'villageSnapshot', 'amount', 'collectionDate', 'originalCollectionDate',
+          'paymentMode', 'receiptRef', 'notes', 'reversed', 'reversedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == docId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.customerId is string && isValidId(data.customerId)
+        && data.customerNameSnapshot is string && data.customerNameSnapshot.size() >= 1 && data.customerNameSnapshot.size() <= 100
+        && data.mobileSnapshot is string && data.mobileSnapshot.size() <= 20
+        && data.villageSnapshot is string && data.villageSnapshot.size() <= 240
+        && data.amount is number && data.amount > 0
+        && data.collectionDate is string && data.collectionDate.size() == 10
+        && isOptionalString(data, 'originalCollectionDate', 10)
+        && data.paymentMode in ['Cash', 'UPI', 'Bank Transfer', 'Other']
+        && data.receiptRef is string && data.receiptRef.size() <= 80
+        && data.notes is string && data.notes.size() <= 500
+        && data.reversed is bool
+        && isOptionalString(data, 'reversedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Match Rules (Strict Per-User Isolation)
+    // ------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['avatar', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatar', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'theme', 'email', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'theme', 'email', 'avatar', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Field Sales Customers
+      match /customers/{customerId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(customerId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(customerId)
+          && isValidCustomer(incoming(), userId, customerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(customerId)
+          && isValidCustomer(incoming(), userId, customerId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['nextFollowUpDate', 'status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['nextFollowUpDate', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'customerCode', 'name', 'mobile', 'address', 'village',
+              'customerType', 'propertyType', 'requiredLoanAmount',
+              'leadSource', 'status', 'nextFollowUpDate', 'notes', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(customerId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Independent Recovery Customer Accounts
+      match /recoveryCustomers/{recoveryCustomerId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(recoveryCustomerId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryCustomerId)
+          && isValidRecoveryCustomer(incoming(), userId, recoveryCustomerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryCustomerId)
+          && isValidRecoveryCustomer(incoming(), userId, recoveryCustomerId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastModifiedAt', 'lastModifiedSummary', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'customerCode', 'name', 'mobile', 'village', 'address',
+              'monthlyEmi', 'totalEmis', 'expectedAmount', 'dueDate', 'notes',
+              'lastModifiedAt', 'lastModifiedSummary', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryCustomerId)
+          && existing().ownerId == request.auth.uid;
+
+        // Append-only Modification & Correction Audit History
+        match /history/{historyId} {
+          allow get: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(recoveryCustomerId)
+            && isValidId(historyId);
+          allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(recoveryCustomerId)
+            && isValidId(historyId)
+            && isValidRecoveryHistoryItem(incoming(), userId, recoveryCustomerId, historyId)
+            && incoming().createdAt == request.time
+            && parentRecoveryCustomerExists(userId, recoveryCustomerId);
+
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+
+      // EMI Recovery Payment Entries
+      match /recoveries/{recoveryId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(recoveryId);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && isValidRecoveryEntry(incoming(), userId, recoveryId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && isValidRecoveryEntry(incoming(), userId, recoveryId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().customerId == existing().customerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Reverse payment (Collected -> Pending) preserving original collection date
+            (
+              incoming().reversed == true
+              && existing().reversed == false
+              && incoming().diff(existing()).affectedKeys().hasOnly(['reversed', 'reversedAt', 'originalCollectionDate', 'updatedAt'])
+            )
+            // Action: Edit active (non-reversed) payment details (preserving originalCollectionDate)
+            || (
+              existing().reversed == false
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'customerNameSnapshot', 'mobileSnapshot', 'villageSnapshot',
+                'amount', 'collectionDate', 'originalCollectionDate',
+                'paymentMode', 'receiptRef', 'notes', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(recoveryId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

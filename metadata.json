@@ -1,0 +1,6 @@
+{
+  "name": "FieldMate Lite",
+  "description": "Simple mobile-first field sales, recovery tracking, and follow-up management tool for property loan fieldwork in Narasapuram Mandal, Andhra Pradesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
