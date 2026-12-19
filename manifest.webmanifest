@@ -1,0 +1,25 @@
+
+{
+  "id": "/",
+  "name": "FieldMate Lite",
+  "short_name": "FieldMate",
+  "description": "Smart Field Sales and EMI Management",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#C6FF33",
+  "icons": [
+    {
+      "src": "/assets/image.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/image.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
