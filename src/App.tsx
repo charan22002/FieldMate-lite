@@ -1,21 +1,29 @@
-const showToast = useCallback((message: string) => {
-  setToast(message);
+const notificationAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Play FieldMate Lite notification sound
-  try {
-    const audio = new Audio('/fieldmate-notification.wav');
-    audio.volume = 0.55;
-    void audio.play().catch(() => {});
-  } catch {
-    // Sound is optional; notification should still work.
-  }
+useEffect(() => {
+  const audio = new Audio('/fieldmate-notification.wav');
+  audio.preload = 'auto';
+  notificationAudioRef.current = audio;
 
-  if (toastTimerRef.current !== null) {
-    window.clearTimeout(toastTimerRef.current);
-  }
+  const unlockAudio = async () => {
+    try {
+      audio.muted = true;
+      await audio.play();
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+    } catch {
+      audio.muted = false;
+    }
 
-  toastTimerRef.current = window.setTimeout(() => {
-    setToast(null);
-    toastTimerRef.current = null;
-  }, 3200);
+    document.removeEventListener('pointerdown', unlockAudio);
+  };
+
+  document.addEventListener('pointerdown', unlockAudio);
+
+  return () => {
+    document.removeEventListener('pointerdown', unlockAudio);
+    audio.pause();
+    notificationAudioRef.current = null;
+  };
 }, []);
