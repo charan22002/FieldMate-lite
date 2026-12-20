@@ -53,3 +53,44 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* FieldMate Monster Avatar Animations */
+
+@keyframes avatar-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes avatar-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes avatar-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+@keyframes avatar-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes avatar-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.04); }
+}
+
+@keyframes avatar-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+.avatar-bounce { animation: avatar-bounce 2s ease-in-out infinite; }
+.avatar-float { animation: avatar-float 3s ease-in-out infinite; }
+.avatar-wave { animation: avatar-wave 2.5s ease-in-out infinite; }
+.avatar-sway { animation: avatar-sway 2.8s ease-in-out infinite; }
+.avatar-hop { animation: avatar-hop 1.8s ease-in-out infinite; }
+.avatar-wiggle { animation: avatar-wiggle 2.2s ease-in-out infinite; }
