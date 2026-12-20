@@ -52,3 +52,37 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+self.addEventListener("push", (event) => {
+  let data = {
+    title: "FieldMate Lite",
+    body: "You have a new reminder.",
+    url: "/"
+  };
+
+  if (event.data) {
+    try {
+      data = { ...data, ...event.data.json() };
+    } catch {
+      data.body = event.data.text();
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || "FieldMate Lite", {
+      body: data.body || "You have a new reminder.",
+      icon: "/assets/app-logo.png",
+      badge: "/assets/app-logo.png",
+      data: { url: data.url || "/" },
+      tag: data.tag || "fieldmate-reminder"
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  event.waitUntil(
+    clients.openWindow(event.notification.data?.url || "/")
+  );
+});
