@@ -6,6 +6,18 @@ interface AvatarImageProps {
   imgClassName?: string;
 }
 
+const avatarAnimations: Record<string, string> = {
+  monster_1: 'avatar-bounce',
+  monster_2: 'avatar-float',
+  monster_3: 'avatar-wave',
+  monster_4: 'avatar-sway',
+  monster_5: 'avatar-hop',
+  monster_6: 'avatar-wiggle',
+  monster_7: 'avatar-bounce',
+  monster_8: 'avatar-float',
+  monster_9: 'avatar-wave',
+};
+
 export function AvatarImage({
   avatarId,
   className = '',
@@ -14,29 +26,13 @@ export function AvatarImage({
   const meta = getAvatarMeta(avatarId);
   if (!meta) return null;
 
-  const animations = [
-    'monster-bounce',
-    'monster-float',
-    'monster-sway',
-    'monster-hop',
-    'monster-wiggle',
-    'monster-bounce',
-    'monster-float',
-    'monster-wave',
-    'monster-sway',
-  ];
-
-  const index = Math.max(0, meta.id ? 0 : 0);
-
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`}
-    >
+    <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${className}`}>
       <img
         src={meta.src}
         alt={meta.label}
         draggable={false}
-        className={`${imgClassName} ${animations[index]} `}
+        className={`${imgClassName} ${avatarAnimations[meta.id] || 'avatar-bounce'}`}
       />
     </span>
   );
