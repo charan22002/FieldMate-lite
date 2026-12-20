@@ -367,6 +367,37 @@ service cloud.firestore {
           && isValidId(recoveryId)
           && existing().ownerId == request.auth.uid;
       }
+
+      // Device notification tokens
+      match /notificationTokens/{tokenId} {
+        allow get: if isVerifiedOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && request.resource.data.keys().hasOnly([
+            'deviceToken', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.deviceToken is string
+          && request.resource.data.deviceToken.size() > 0
+          && request.resource.data.deviceToken.size() <= 4096
+          && request.resource.data.platform == 'web'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isVerifiedOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'deviceToken', 'platform', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.deviceToken is string
+          && request.resource.data.deviceToken.size() > 0
+          && request.resource.data.deviceToken.size() <= 4096
+          && request.resource.data.platform == 'web'
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if isVerifiedOwner(userId);
+      }
     }
   }
 }
