@@ -94,3 +94,16 @@ textarea:focus-visible {
 .avatar-sway { animation: avatar-sway 2.8s ease-in-out infinite; }
 .avatar-hop { animation: avatar-hop 1.8s ease-in-out infinite; }
 .avatar-wiggle { animation: avatar-wiggle 2.2s ease-in-out infinite; }
+
+/* Prevent accidental pull-to-refresh */
+html,
+body {
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+}
+
+/* Keep normal scrolling inside the app */
+#root {
+  min-height: 100vh;
+  overscroll-behavior-y: none;
+}
